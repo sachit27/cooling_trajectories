@@ -658,11 +658,12 @@ def main() -> None:
         for _, row in pd.read_csv(matched_path).iterrows():
             for col in ['n', 'bias', 'rmse', 'mae', 'q025', 'q975']:
                 rec(f'matched_reference_{row.support}_{col}', float(row[col]), matched_path)
-        strict_path = os.path.join(C.ROOT, 'outputs_robust', 'fold_contained_spatial_cv.csv')
+        strict_path = os.path.join(C.ROOT, 'outputs_revision', 'rev_fold_contained_spatial_cv.csv')
+        strict_cv = pd.read_csv(strict_path)
         for col in ['r2', 'rmse', 'rho']:
             for q in [.025, .5, .975]:
                 rec(f'fold_contained_{col}_{q}',
-                    float(pd.read_csv(strict_path)[col].quantile(q)), strict_path)
+                    float(strict_cv[col].quantile(q)), strict_path)
         st = pd.read_csv(os.path.join(OUT, 'v3_station_traits.csv'))
         rec('station_context_median_offset_m', float(st.dist_nearest_cell_m.median()))
         rec('station_context_n_over_100m', int((st.dist_nearest_cell_m > 100).sum()))

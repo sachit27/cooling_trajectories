@@ -1,10 +1,6 @@
 """
 V3 STEP 15 -- Explain the trajectory with urban form (station-trait model).
 
-Per senior-review guidance (point 4): use urban form NARROWLY, to explain WHERE
-the dusk inequality is strongest and WHERE the overnight decay is weakest --
-not as a generic driver dump.
-
 Design:
   (1) Per-station trajectory traits on calm-clear nights, on the sunset axis:
         dusk_anom  : mean (station - city) temperature anomaly, sunset..sunset+1h
@@ -12,12 +8,9 @@ Design:
         decay_tend : slope of the station's anomaly from sunset+1h to +9h
                      (>0 : the station's relative warmth GROWS overnight;
                       <0 : it fades)
-  (2) A small, theory-led predictor set (no black box, n = 93 stations):
-        elevation        -- cold-air drainage / valley position (masl)
-        bldg_frac        -- built fraction, heat-storage mass
-        canopy           -- canopy cover, radiative shielding / cooling
-        coldair_flow     -- cantonal cold-air drainage flow (Klimaanalyse)
-        noise_night      -- road/impervious intensity proxy
+   (2) Predictor set: elevation, building fraction and canopy cover.
+       Cold-air flow and night-time road noise are retained as station
+       context in the exported table.
   (3) Ridge regression with REPEATED spatial-block cross-validation.  Each
       repeat partitions the stations into six geographically compact K-means
       blocks and predicts every block from the other five.  Ridge (not OLS) is
@@ -53,7 +46,7 @@ from v3_14_trajectory_framework import sunset_local, SLOT_SQL, load_slots, SS_LO
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = C.OUT
 LOC = os.path.join(ROOT, "heat", "meteoblue_station_locations.csv")
-SCREEN = os.path.join(ROOT, "outputs_robust", "citywide_grid_priority_screen.csv")
+SCREEN = os.path.join(ROOT, "data", "inputs", "citywide_grid_priority_screen.csv")
 SEED = 20260721
 DUSK_LO, DUSK_HI = 0.0, 1.0
 N_BLOCKS = 6

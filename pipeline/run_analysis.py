@@ -27,6 +27,7 @@ STAGES = [
     "v3_06_priority_screen.py",
     "v3_25_revision_temporal.py",
     "v3_26_revision_spatial.py",
+    "v3_29_fold_contained_validation.py",
     "v3_08_verify_numbers.py",
     "v3_28_revision_figures.py",
 ]

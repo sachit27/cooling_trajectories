@@ -1,29 +1,23 @@
 """
-V3 STEP 14 -- The cooling trajectory as the scientific object.
+V3 STEP 14 -- Sunset-aligned profiles of cross-station temperature spread.
 
-Promotes the sunset-aligned dispersion CURVE from supporting evidence to the
-central object, per senior-review guidance. Three deliverables:
-
-(1) A COMPACT TRAJECTORY FRAMEWORK -- three per-night scalars that summarise the
-    shape of the intra-urban dispersion curve on the sunset-aligned axis:
+(1) Three per-night summaries of the spread profile:
       dusk_sd    : cross-station SD of temperature at sunset..sunset+1h
       integ_sd   : integrated cross-station SD, sunset -> sunset+9h  (degC-hours)
       decay      : linear slope of cross-station SD from its peak to +9h
                    (degC per hour; negative = the contrast erodes overnight)
-    Each is regressed on continuous city warmth (calm-clear nights), development
-    then evaluated once on the withheld 2024-2025 window.
+    Spearman correlations with city warmth are computed for calm, clear nights
+    in the development period and the 2024-2025 temporal evaluation.
 
-(2) A FUNCTIONAL MODEL of the dispersion curve on the sunset axis:
+(2) Functional model of the dispersion curve on the sunset axis:
       SD(t) ~ f(hours_since_sunset) x continuous city warmth.
     We fit a full-rank natural-cubic-spline-in-time interaction model to the
     night-level cross-station SD curves and report E[SD(t)] as a function of
     warmth. Complete-calendar, within-summer moving-block resampling provides
     descriptive curve intervals while preserving multi-day dependence.
 
-(3) CONTINUOUS SYNOPTIC PHYSICS. Regimes are retained for communication only;
-    the models here use continuous daytime radiation (storage input), nocturnal
-    longwave-residual clearness (radiative cooling potential) and wind
-    (ventilation). This pre-empts the arbitrary-threshold criticism.
+(3) Regression models for the three summaries use continuous daytime radiation,
+    night-time clearness, wind and relative humidity alongside city warmth.
 
 Evidential status: dusk_sd and integ_sd were developed after the literal frozen
 plan.  Their 2024--2025 results are therefore post-development internal temporal

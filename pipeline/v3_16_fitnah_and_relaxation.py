@@ -1,17 +1,11 @@
 """
-V3 STEP 16 -- FITNAH external validation + a physically-motivated relaxation model.
+V3 STEP 16 -- FITNAH model comparison and overnight relaxation.
 
-Two additions requested in senior review:
+A. Compare the sensor-derived night-heat fields with the Canton of Zurich's
+   FITNAH simulations. Report cell-level agreement and the association between
+   cold-air drainage and night-time temperature.
 
-A. FITNAH EXTERNAL VALIDATION. The Canton Zurich Klimaanalyse (FITNAH physical
-   model) simulates the nocturnal temperature and cold-air-drainage field from
-   terrain and land cover, without using the meteoblue temperature observations.
-   Agreement between our observed Gaussian-process night-heat field and
-   FITNAH is therefore an independent, physics-based validation, complementing
-   the ERA5 validation of the synoptic regime. We report the cell-level
-   agreement and confirm cold-air drainage carries the expected cooling sign.
-
-B. RELAXATION DIAGNOSTIC. After each night's observed dispersion peak, we fit a
+B. After each night's observed dispersion peak, fit a
    physically motivated decay curve with a floor plus two dynamic parameters:
 
        SD(t) = SD_dawn + A * exp(-t / tau)
@@ -38,7 +32,7 @@ import v3_core as C
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = C.OUT
-SCREEN = os.path.join(ROOT, "outputs_robust", "citywide_grid_priority_screen.csv")
+SCREEN = os.path.join(ROOT, "data", "inputs", "citywide_grid_priority_screen.csv")
 SEED = 20260721
 N_BOOT = 3000
 

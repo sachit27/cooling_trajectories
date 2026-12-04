@@ -13,7 +13,9 @@
     "data_external/era5_pinned/openmeteo_era5_zurich_se.json": "ac00c778f47e33f0e99b01cdc53c9238546ba136b00f09f466123551a44efe2a",
     "data_external/era5_pinned/openmeteo_era5_zurich_sw.json": "5387daa5a9aad571c837a7083b46ecc5c0cf9bdf82db76b3375f37911e33ed7c",
     "data_external/meteoblue_qa_metadata.csv": "36d5675bdcd5af916d37cb9478c83f6e9955023a2d3508f994acfed095f2b67d",
-    "data_external/fitnah_coldflow_extraction_quality.csv": "310fde65c92772b95f46de7a87fcb5b76a2733a97837d3ad38a398e5dbf19baf"
+    "data_external/fitnah_coldflow_extraction_quality.csv": "310fde65c92772b95f46de7a87fcb5b76a2733a97837d3ad38a398e5dbf19baf",
+    "data/inputs/revision_dem_elevation.csv": "f4483bd6a3a1509ff4a2d585a76ca87eb65d313ce5978c4a8557d197421e09fd",
+    "data/inputs/revision_buffer_covariates.csv": "5d03a6f7df1d04750d222c8a3900b862383fd437e8e019495958ccd47e153998"
   },
-  "scope_note": "citywide_grid_priority_screen.csv is a checksummed terminal derived input; its deleted upstream build code is not claimed reproducible"
+  "scope_note": "The prepared screening grid and extracted revision covariates are checksummed analysis inputs. See revision/analysis/README.md for spatial source and extraction details."
 }

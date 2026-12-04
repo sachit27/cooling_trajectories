@@ -1,0 +1,20 @@
+The building footprints are from swisstopo swissTLM3D version 2.4, released 2026-02-24.
+The swissTLM3D fallback option uses the TLM_GEBAEUDE_FOOTPRINT layer.
+The archives below were downloaded on 2026-11-23 (Europe/Zurich).
+
+Official release information
+https://www.swisstopo.admin.ch/en/landscape-model-swisstlm3d
+https://data.geo.admin.ch/api/stac/v0.9/collections/ch.swisstopo.swisstlm3d/items/swisstlm3d_2026-02
+
+Download used for the GeoPackage
+https://data.geo.admin.ch/ch.swisstopo.swisstlm3d/swisstlm3d_2026-02/swisstlm3d_2026-02_2056_5728.gdb.zip
+SHA-256 185ffca883e7a2d6be4ea3d1f62ee4d1a09f07fe90e381738fdcb3a849df28da
+
+First-choice source evaluated
+swissBUILDINGS3D 2.0, STAC release dated 2024-05-27
+https://data.geo.admin.ch/ch.swisstopo.swissbuildings3d_2/swissbuildings3d_2_2024-05/swissbuildings3d_2_2024-05_2056_5728.gdb.zip
+SHA-256 93cb0c57b205e4a64631ca4505a7bbe9f90a78d57e98f65626f2a7287c2192a1
+Ground faces and closed wall-base outlines did not yield reliable footprints for thousands of the 3D models in the area, including open structures and ordinary buildings with incomplete ground geometry.
+
+The footprints layer contains 2D multipolygons in EPSG:2056, clipped to E 2675000–2691000 and N 1240000–1256000. Features were kept separate and source attributes, including identifiers and date and year fields, were retained.
+The output contains 132,664 features with distinct OBJECTID and UUID values. SHAPE_Length and SHAPE_Area retain their original source values.

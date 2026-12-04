@@ -46,7 +46,7 @@ def fluntern() -> None:
     d["ts"] = pd.to_datetime(d.timestamp, utc=True)
     d = d[d.ts.dt.year.between(2020, 2025)]
     q = d.set_index("ts").value.sort_index()
-    smn = pd.read_csv(os.path.join(ROOT, "outputs_robust",
+    smn = pd.read_csv(os.path.join(ROOT, "data", "inputs",
                                    "official_meteoswiss_hourly_zurich_synoptic.csv"),
                       usecols=["station_abbr", "timestamp_utc", "tre200h0", "gre000h0"])
     smn = smn[smn.station_abbr == "SMA"].copy()
@@ -399,7 +399,7 @@ def main() -> None:
     city_cooling_rate()
     tr = station_traits()
     tg = dusk_anomaly_targets()
-    grid = pd.read_csv(os.path.join(ROOT, "outputs_robust", "citywide_grid_priority_screen.csv")).merge(
+    grid = pd.read_csv(os.path.join(ROOT, "data", "inputs", "citywide_grid_priority_screen.csv")).merge(
         pd.read_csv(os.path.join(ROOT, "outputs_robust", "v3_spatial_rebuild_grid.csv"))[
             ["recordid", "gp_adjusted_mean_night_min_c", "gp_adjusted_mean_night_min_c_sd",
              "idw2_adjusted_mean_night_min_c"]], on="recordid", validate="one_to_one")

@@ -21,6 +21,12 @@ folders are ignored by Git. The initial temperature processing reads the full
 archive and may need about 2.5 GB of memory. The complete analysis can take a
 while because it includes bootstrap and spatial cross-validation calculations.
 
+## Run the revision analyses
+
+The [revision guide](revision/analysis/README.md) shows how to rerun the
+additional analyses and regenerate their supplementary figures. The small
+extracted spatial inputs are included with source links and checksums.
+
 ## Workflow
 
 ```mermaid
@@ -56,7 +62,8 @@ in `data_external/fitnah_coldflow_extraction_quality.csv`.
 The raw temperature archive is City of Zurich open data. ERA5 responses and
 their request details are documented in `data_external/era5_pinned/README.md`.
 
-An additional spatial check fits the coverage adjustment inside each training
-fold: `python pipeline/v3_29_fold_contained_validation.py` (after the main run).
+The runner includes a spatial check that fits the coverage adjustment inside
+each training fold. To repeat that stage after a full run, use
+`python pipeline/v3_29_fold_contained_validation.py`.
 Cooling-delay outputs include right-censoring fractions and Kaplan–Meier checks;
 20 °C station medians cannot all be estimated during the available follow-up.
