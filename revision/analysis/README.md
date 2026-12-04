@@ -1,6 +1,6 @@
 # Journal revision analyses
 
-From the repository root, run the baseline first and then the 12 revision
+From the repository root, run the baseline first and then the 13 revision
 analyses. The baseline runner validates its inputs before computing results.
 
 ```bash
@@ -60,3 +60,5 @@ for 31 December 2025. A historical building-file inventory matches the
 May 2024 swissBUILDINGS3D 2.0 release. The archived input values are
 reproducible from the prepared grid. The earlier workflow that produced
 every attribute in that grid is only partially documented.
+
+After running the baseline, use `python revision/analysis/robustness_analyses.py n15` to refit the map and repeat the screening and temporal comparisons after excluding N15’s 2021 readings. The reference registry includes 46 values for this check.

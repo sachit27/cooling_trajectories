@@ -1448,10 +1448,124 @@ def sec_population() -> None:
     save_numbers()
 
 
+def sec_n15() -> None:
+    """station N15's two partial 2021 nights.
+
+    The station's 2021 records are removed, the coverage adjustment, GP map,
+    spatial CV and screen are refitted, and the dusk and night-minimum spreads
+    are recomputed without them.
+    """
+    STN, YR = "N15", 2021
+    sp.STATION_NIGHT, sp.CITY_NIGHT = P("outputs_v3", "v3_station_night.parquet"), F_CITY
+    panel = sp.load_analysis_panel()
+    grid0 = pd.read_csv(sp.TERMINAL_GRID)
+    locs = sp.repair_locations(pd.read_csv(sp.LOCATIONS), grid0)
+    gxy = grid0[["centroid_easting_2056", "centroid_northing_2056"]].to_numpy(float)
+    bad = (panel.locationID == STN) & (panel.night_date.dt.year == YR)
+    put("n15_dropped_station_nights", int(bad.sum()))
+    nn = panel.loc[bad, "n_samples"].astype(int).tolist()
+    put("n15_dropped_samples_min", min(nn)); put("n15_dropped_samples_max", max(nn))
+
+    def fit(pn):
+        tg, _ = sp.fit_two_way_fixed_effects(pn)
+        tg = tg.merge(locs[["locationID", "EKoord", "NKoord"]], on="locationID", how="left", validate="one_to_one")
+        sxy = tg[["EKoord", "NKoord"]].to_numpy(float)
+        o = sxy.mean(axis=0)
+        y = tg.adjusted_mean_night_min_c.to_numpy(float)
+        se = tg.between_summer_se_c.to_numpy(float)
+        m = sp.fit_gp((sxy - o) / 1000, y, se, seed=sp.SEED, restarts=sp.FULL_MODEL_RESTARTS)
+        mu = m.predict((gxy - o) / 1000)
+        ks = sp.summarize_kernel(m, y)
+        _, cvm = sp.repeated_spatial_block_cv(tg, o)
+        med = cvm[cvm.row_type == "median"].iloc[0]
+        g = grid0.copy()
+        g["gp_adjusted_mean_night_min_c"] = mu
+        g["idw2_adjusted_mean_night_min_c"] = sp.idw_predict(sxy, y, gxy, power=2.0)
+        base = screen.top_k_mask(screen.score(screen.components(g, "rebuilt_gp", screen.POPULATION_LENSES["qmargin"]),
+                                              screen.W_MAIN), 0.1)
+        masks = [screen.top_k_mask(screen.score(screen.components(g, f, lens), w), 0.1)
+                 for f in ["rebuilt_gp", "rebuilt_idw"] for w in screen.WEIGHT_SCENARIOS.values()
+                 for lens in screen.POPULATION_LENSES.values()]
+        stable = base & (np.mean(masks, axis=0) >= 0.9)
+        return dict(tg=tg.set_index("locationID"), mu=mu, base=base, stable=stable, ks=ks, med=med)
+
+    A, B = fit(panel), fit(panel[~bad].reset_index(drop=True))
+    ref = pd.read_csv(F_GRIDGP)
+    put("n15_baseline_reproduces_reference_max_abs",
+        float(np.max(np.abs(A["mu"] - ref.gp_adjusted_mean_night_min_c.to_numpy()))))
+    for tag, R in [("with", A), ("without", B)]:
+        put(f"n15_{tag}_se", float(R["tg"].loc[STN, "between_summer_se_c"]))
+        put(f"n15_{tag}_mean", float(R["tg"].loc[STN, "adjusted_mean_night_min_c"]))
+        put(f"n15_{tag}_se_max", float(R["tg"].between_summer_se_c.max()))
+        put(f"n15_{tag}_cv_r2", float(R["med"].r2)); put(f"n15_{tag}_cv_rmse", float(R["med"].rmse_c))
+        put(f"n15_{tag}_cv_coverage", float(R["med"].gp_coverage95))
+        put(f"n15_{tag}_cv_width", float(R["med"].gp_mean_interval_width_c))
+        put(f"n15_{tag}_length_scale_km", float(R["ks"].length_scale_km))
+        put(f"n15_{tag}_n_stable", int(R["stable"].sum()))
+    put("n15_without_se_max_station", str(B["tg"].between_summer_se_c.idxmax()))
+    put("n15_mean_change", float(B["tg"].loc[STN, "adjusted_mean_night_min_c"] - A["tg"].loc[STN, "adjusted_mean_night_min_c"]))
+    other = (B["tg"].adjusted_mean_night_min_c - A["tg"].adjusted_mean_night_min_c).drop(STN)
+    put("n15_other_station_mean_change_max_abs", float(other.abs().max()))
+    d = B["mu"] - A["mu"]
+    sxy = locs.set_index("locationID").loc[STN, ["EKoord", "NKoord"]].to_numpy(float)
+    dist = np.hypot(*(gxy - sxy).T)
+    put("n15_map_rho", float(stats.spearmanr(A["mu"], B["mu"]).statistic))
+    put("n15_map_mean_abs_change", float(np.abs(d).mean()))
+    put("n15_map_max_abs_change", float(np.abs(d).max()))
+    put("n15_map_cells_change_gt_0p1", int((np.abs(d) > 0.1).sum()))
+    put("n15_map_change_gt_0p1_max_dist_m", float(dist[np.abs(d) > 0.1].max()))
+    put("n15_base_shared", int((A["base"] & B["base"]).sum()))
+    put("n15_stable81_in_new_base", int((A["stable"] & B["base"]).sum()))
+    put("n15_stable81_still_stable", int((A["stable"] & B["stable"]).sum()))
+
+    # temporal: dusk spread without all N15 2021 readings; night-minimum spread without the two nights
+    n = load_nights()
+    sl = load_slots(n)
+    badsl = (sl.locationID == STN) & (sl.night_date.dt.year == YR)
+    hr = (sl.loc_ts + pd.Timedelta(minutes=7.5)).dt.hour  # interval-end clock hour
+    put("n15_2021_accepted_values_04_08", int((badsl & hr.between(4, 7)).sum()))
+    put("n15_2021_accepted_values_evening", int((badsl & (hr >= 17)).sum()))
+
+    def dusk(s):
+        q = s[s.u.between(0.0, 1.0)]
+        g = q.groupby(["night_date", "hbin"]).t_c.agg(sd="std", n="size").reset_index()
+        g = g[g.n >= MIN_ST]
+        m = g.groupby("night_date").sd.agg(["mean", "size"])
+        m.loc[m["size"] < 3, "mean"] = np.nan
+        return m["mean"]
+
+    d0, d1 = dusk(sl), dusk(sl[~badsl])
+    put("n15_dusk_reproduces_reference_max_abs",
+        float((d0 - n.set_index("night_date").dusk_0_1).abs().max()))
+    put("n15_nights_with_2021_dusk_readings", int(sl[badsl & sl.u.between(0.0, 1.0)].night_date.nunique()))
+    stn = pd.read_parquet(sp.STATION_NIGHT)
+    stn["night_date"] = pd.to_datetime(stn.night_date)
+    stn = stn[stn.night_date.isin(n.night_date)]
+    keep = ~((stn.locationID == STN) & (stn.night_date.dt.year == YR))
+    sd1 = stn[keep].groupby("night_date").night_min_c.std()
+    w1 = stn[keep].groupby("night_date").night_min_c.mean()
+    controls = ("day_rad_wm2", "clearness_wm2")
+    n1 = n.set_index("night_date").copy()
+    n1["dusk_0_1"], n1["sd_tmin_c"], n1["warmth"] = d1, sd1, w1
+    n1 = n1.reset_index()
+    for tag, dd in [("with", n), ("without", n1)]:
+        for lab, sel in [("cc", dd.calm_clear), ("all", pd.Series(True, index=dd.index))]:
+            x = dd[sel]
+            put(f"n15_{tag}_pref_min_{lab}", prho(x, "warmth", "sd_tmin_c", controls))
+        x = dd[dd.calm_clear]
+        put(f"n15_{tag}_pref_dusk_cc", prho(x, "warmth", "dusk_0_1", controls))
+        x = dd[dd.calm_clear & dd.year.isin(DEV)]
+        put(f"n15_{tag}_dusk_dev", prho(x, "warmth", "dusk_0_1"))
+    changes = [abs(NUM[f"n15_without_{k}"] - NUM[f"n15_with_{k}"])
+               for k in ["pref_min_cc", "pref_min_all", "pref_dusk_cc", "dusk_dev"]]
+    put("n15_assoc_change_max_abs", float(max(changes)))
+    save_numbers()
+
+
 SECTIONS = {"rc": sec_rc, "warmth": sec_warmth, "spec": sec_spec, "delay": sec_delay,
             "regime": sec_regime, "coverage": sec_coverage, "gpse": sec_gpse, "covgp": sec_covgp,
             "weights": sec_weights, "traits": sec_traits, "siting": sec_siting,
-            "population": sec_population}
+            "population": sec_population, "n15": sec_n15}
 
 if __name__ == "__main__":
     todo = sys.argv[1:] or list(SECTIONS)
