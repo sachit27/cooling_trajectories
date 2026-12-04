@@ -454,10 +454,29 @@ def sec_warmth() -> None:
 
 
 # ===================================================================== spec
+def preferred_paired_difference(cal):
+    """Compare the two warmth associations on identical nights and bootstrap blocks."""
+    controls = ("day_rad_wm2", "clearness_wm2")
+    columns = ["warmth", "dusk_0_1", "sd_tmin_c", *controls]
+
+    def contrast(sample):
+        paired = sample.dropna(subset=columns)
+        return (prho(paired, "warmth", "dusk_0_1", controls)
+                - prho(paired, "warmth", "sd_tmin_c", controls))
+
+    selected = cal.loc[cal.calm_clear].dropna(subset=columns)
+    lo, hi = cb_ci(cal, sorted(cal.year.unique()), contrast, SEED + 3100)
+    put("pref_paired_n", len(selected))
+    put("pref_paired_difference", contrast(selected))
+    put("pref_paired_lo", lo)
+    put("pref_paired_hi", hi)
+
+
 def sec_spec() -> None:
     """a stated preferred adjustment (daytime radiation and clearness)."""
     n = load_nights()
     cal = calendar(n)
+    preferred_paired_difference(cal)
     sc = pd.read_csv(F_SPEC)
     g = sc.groupby("adjustment_set").rho.agg(median="median", share_positive=lambda v: (v > 0).mean(),
                                               minimum="min", maximum="max", n="size").reset_index()
@@ -654,8 +673,9 @@ def sec_regime() -> None:
     syn["night_date"] = ts.dt.normalize().where(ts.dt.hour >= 20, ts.dt.normalize() - pd.Timedelta(days=1))
     syn = syn[(ts.dt.hour >= 20) | (ts.dt.hour < 8)]
     ws = syn.groupby(["night_date", "station_abbr"]).fkl010h0.mean().unstack()
-    put("wind_station_corr_min", float(ws.corr().where(~np.eye(3, dtype=bool)).min().min()))
-    put("wind_station_corr_max", float(ws.corr().where(~np.eye(3, dtype=bool)).max().max()))
+    study_corr = ws.reindex(n.night_date).corr(method="spearman")
+    put("wind_station_corr_min", float(study_corr.where(~np.eye(3, dtype=bool)).min().min()))
+    put("wind_station_corr_max", float(study_corr.where(~np.eye(3, dtype=bool)).max().max()))
     n = n.merge(ws.add_prefix("wind_").reset_index(), on="night_date", how="left")
     n = n.merge(era5_night_cloud().reset_index(), on="night_date", how="left")
     dev = n.year <= 2023

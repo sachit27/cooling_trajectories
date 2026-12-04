@@ -54,7 +54,7 @@ def fig_s7():
     rc = pd.read_csv(os.path.join(OUT, "rc_share_by_sunset_bin.csv"))
     pr = pd.read_csv(os.path.join(OUT, "rc_tercile_profiles.csv"))
     lag = pd.read_csv(os.path.join(OUT, "rc_lag_simulation.csv"))
-    fig, ax = plt.subplots(1, 3, figsize=(W, 2.3), gridspec_kw=dict(width_ratios=[1, 1.25, 0.9], wspace=0.38))
+    fig, ax = plt.subplots(1, 3, figsize=(W, 2.3), gridspec_kw=dict(width_ratios=[1, 1.25, 0.9], wspace=0.55))
     a = ax[0]
     r = rc[rc.hbin.between(-2, 2)]
     a.bar(r.hbin, 100 * r.rc_share, width=0.22, color=ORANGE, zorder=3)
@@ -70,11 +70,11 @@ def fig_s7():
             q = pr[(pr.tercile == t) & (pr["values"] == vals)].sort_values("hbin")
             b.plot(q.hbin, q.sd_mean, color=c, ls=ls, lw=1.2 if ls == "-" else 1.0)
     b.axvline(0, color=INK2, lw=0.7, ls=":")
-    b.set_xlim(-2, 9); b.set_xlabel("Hours relative to sunset"); b.set_ylabel("Cross-station SD (°C)")
+    b.set_ylim(top=2.2); b.set_xlim(-2, 9); b.set_xlabel("Hours relative to sunset"); b.set_ylabel("Cross-station SD (°C)")
     b.set_title("(b) Profiles"); grid_axes(b)
     b.legend(handles=[Line2D([], [], color=WARM, label="Warmest third"), Line2D([], [], color=COOL, label="Coolest third"),
                       Line2D([], [], color=INK2, label="All values"), Line2D([], [], color=INK2, ls="--", label="Uncorrected only")],
-             loc="upper right", fontsize=6.3, ncol=1)
+             loc="upper right", fontsize=5.8, ncol=1, handlelength=1.4, borderaxespad=0.15)
     c = ax[2]
     rng = np.random.default_rng(1)
     for i, s in enumerate([10, 20, 30]):
@@ -104,22 +104,32 @@ def fig_s8():
     b = ax[1]
     q = s.groupby("quartile")[["t_ss", "rate"]].median()
     x = np.arange(4)
-    b.plot(x, q.t_ss, "o-", color=WARM, ms=4)
-    b.set_ylabel("Temperature at sunset (°C)", color=WARM)
-    b.set_xticks(x, ["1\nleast", "2", "3", "4\nmost"]); b.set_xlabel("Building-fraction quartile")
-    b2 = b.twinx(); b2.spines["right"].set_visible(True)
-    b2.plot(x, q.rate, "s--", color=BLUE, ms=3.5)
-    b2.set_ylabel("Cooling 0–3 h (°C h$^{-1}$)", color=BLUE)
-    b2.set_ylim(0.8, 1.6)
-    b.set_title("(b) Start and rate"); grid_axes(b)
+    # Separate axes keep temperature and cooling rate in their own units.
+    b.set_axis_off()
+    b.set_title("(b) Start and rate")
+    for pos, values, label, color in [
+        ([0.12, 0.60, 0.87, 0.34], q.t_ss, "Sunset (°C)", WARM),
+        ([0.12, 0.07, 0.87, 0.34], q.rate, "Rate (°C/h)", BLUE),
+    ]:
+        inset = b.inset_axes(pos)
+        inset.plot(x, values, "o-", color=color, ms=3)
+        inset.set_ylabel(label, fontsize=6.3)
+        inset.set_xticks(x)
+        if values.name == "rate":
+            inset.set_xticklabels(["1", "2", "3", "4"])
+            inset.set_xlabel("Building-fraction quartile", fontsize=6.3)
+            inset.set_ylim(0, 1.6)
+        else:
+            inset.tick_params(labelbottom=False)
+        grid_axes(inset)
     c = ax[2]
     for col, cens, colr, lab in [("capped_median_least_built", "share_censored", COOL, "Least built-up"),
                                  ("capped_median_most_built", "censored_most_built", WARM, "Most built-up")]:
         c.plot(th.threshold_c, th[col], "-", color=colr, lw=1.1)
         for _, r in th.iterrows():
-            heavy = r["censored_most_built"] > 0.2 if col.endswith("most_built") else False
+            heavy = r["censored_most_built" if col.endswith("most_built") else "censored_least_built"] > 0.2
             c.plot(r.threshold_c, r[col], "o", ms=4, color=colr, mfc="white" if heavy else colr)
-        c.text(th.threshold_c.iloc[-1] + 0.1, th[col].iloc[-1], lab, color=colr, fontsize=6.3, va="center")
+        c.text(th.threshold_c.iloc[-1] + 0.28, th[col].iloc[-1], lab, color=colr, fontsize=6.3, va="center")
     c.set_xlim(19.7, 25.6); c.set_xlabel("Threshold (°C)"); c.set_ylabel("Median hours after sunset")
     c.set_title("(c) Thresholds"); grid_axes(c)
     save(fig, "figS_delay_decomposition")
@@ -135,7 +145,7 @@ def raster(grid, col):
 
 
 def fig_s9():
-    g = pd.read_csv(os.path.join(BASE, "data", "inputs", "citywide_grid_priority_screen.csv"))
+    g = pd.read_csv(os.path.join(ROOT, "github", "data", "inputs", "citywide_grid_priority_screen.csv"))
     gp = pd.read_csv(os.path.join(ROOT, "outputs_robust", "v3_spatial_rebuild_grid.csv"))[
         ["recordid", "gp_adjusted_mean_night_min_c"]]
     cv = pd.read_csv(os.path.join(OUT, "covgp_grid.csv"))

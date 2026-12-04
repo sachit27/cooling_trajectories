@@ -4,6 +4,7 @@
  "bldg_rebuild_rho_vs_layer": 0.9578344262661983,
  "canopy_rebuild_mean_abs_diff": 0.016011580547254413,
  "canopy_rebuild_rho_vs_layer": 0.9858254440739166,
+ "coordinate_map_range_c": 2.513988029982354,
  "cov_alt_lo_min": 0.007361527663846931,
  "cov_alt_nights_max": 546,
  "cov_alt_nights_min": 293,
@@ -368,7 +369,10 @@
  "pref_min_cc_2024-2025_none_hi": 0.521305633837942,
  "pref_min_cc_2024-2025_none_lo": -0.06643755729102663,
  "pref_min_cc_2024-2025_none_n": 60,
- "coordinate_map_range_c": 2.513988029982354,
+ "pref_paired_difference": 0.4030610257895473,
+ "pref_paired_hi": 0.5342493501166602,
+ "pref_paired_lo": 0.2140923165239067,
+ "pref_paired_n": 183,
  "rc_last_bin_before_sunset_h": -1.25,
  "rc_n_values_from_minus1h_to_9h": 1852268,
  "rc_share_at_last_bin": 0.10597850833257445,
@@ -377,8 +381,8 @@
  "regime_alt_ci_low_min": 0.14996745497065925,
  "regime_alt_rho_max": 0.5475436118639538,
  "regime_alt_rho_min": 0.3304871599747198,
- "regime_n_definitions_alt": 7,
  "regime_main_reproduced": true,
+ "regime_n_definitions_alt": 7,
  "rho_daymax_dayrad_cc": 0.4767103161418599,
  "rho_freq54_weightfreq_base": 0.8155900828730388,
  "rho_warmth_daymax_cc": 0.889333537540734,
@@ -614,6 +618,6 @@
  "weights_rho_intensity_with_overlap": -0.060094352559159445,
  "weights_stable81_ge50": 81,
  "weights_stable81_ge90": 63,
- "wind_station_corr_max": 0.8752243709867963,
- "wind_station_corr_min": 0.8687260537496047
+ "wind_station_corr_max": 0.8121193381455076,
+ "wind_station_corr_min": 0.6402784655329473
 }
